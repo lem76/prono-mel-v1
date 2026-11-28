@@ -371,6 +371,9 @@ with tab_prono:
                     df_tr_es['Mercato'].astype(str).str.strip(),
                     df_tr_es['Data_Match'].apply(norm_data)
                 ))
+                
+            rimandate_sheet = set()
+    
             conn_sc = get_gsheets_conn()
             if conn_sc is not None:
                 try:
@@ -378,14 +381,20 @@ with tab_prono:
                     if df_sc_es is not None and not df_sc_es.empty:
                         for _, r_sc in df_sc_es.iterrows():
                             dm_sc = norm_data(r_sc['Data_Match']) if 'Data_Match' in df_sc_es.columns and pd.notna(r_sc.get('Data_Match')) else ''
-                            gia_gestite.add((str(r_sc['Partita']).strip(), str(r_sc['Mercato']).strip(), dm_sc))
+                            if str(r_sc.get('Motivo', '')).strip() == 'RIMANDATA_T45':
+                                rimandate_sheet.add(f"{str(r_sc['Partita']).strip()}_{str(r_sc['Mercato']).strip()}")
+                             else:
+                                 gia_gestite.add((str(r_sc['Partita']).strip(), str(r_sc['Mercato']).strip(), dm_sc))
+
                 except Exception:
                     pass
+                    
             df_seg = df_seg[~df_seg.apply(lambda r: (
                 (str(r['Partita']).strip(), str(r['Mercato']).strip(), norm_data(r['Data'])) in gia_gestite or
                 (str(r['Partita']).strip(), str(r['Mercato']).strip(), '') in gia_gestite
             ), axis=1)].reset_index(drop=True)
         st.session_state['segnali_correnti'] = df_seg
+        st.session_state['rimandate_sheet'] = rimandate_sheet
 
         st.session_state['msg_segnali'] = msg
 
@@ -396,7 +405,8 @@ with tab_prono:
         else:
             cols_mostra = [c for c in ['Motore', 'Data', 'Ora_ITA', 'Campionato', 'Partita', 'Mercato', 'Quota_B365', 'Quota_Media', 'Quota_MAX', 'Prob_AI_Pct', 'EV_Pct', 'EV_su_Media_Pct', 'Puntata_Consigliata'] if c in df_seg.columns]
            
-            rimandate = st.session_state.get("rimandate_t45", set())
+            rimandate = st.session_state.get("rimandate_t45", set()) | st.session_state.get("rimandate_sheet", set())
+
             df_vis = df_seg[cols_mostra].copy()
             def _evidenzia_t45(row):
                 k = f"{row['Partita']}_{row['Mercato']}"
@@ -526,9 +536,18 @@ with tab_prono:
                         })
                         st.session_state['segnali_correnti'] = df_seg.drop(df_seg.index[scelta_idx]).reset_index(drop=True)
                         st.rerun()
+
                     if st.button("⏳ Rimanda a T-45"):
-                        st.session_state.setdefault("rimandate_t45", set()).add(f"{riga['Partita']}_{riga['Mercato']}")
-                        st.rerun()
+                         registra_scarto({
+                             'Data_Log': pd.Timestamp.now(tz="Europe/Rome").strftime("%Y-%m-%d %H:%M"),
+                             'Data_Match': riga['Data'], 'Motore': riga['Motore'],
+                             'Partita': riga['Partita'], 'Mercato': riga['Mercato'],
+                             'Quota_Rif': quota_reale, 'EV_Finale_Pct': round(ev_finale, 2),
+                             'Motivo': 'RIMANDATA_T45'
+                         })
+                         st.session_state.setdefault("rimandate_t45", set()).add(f"{riga['Partita']}_{riga['Mercato']}")
+                         st.rerun()
+
 
 
 # BLOCCO 4: Scheda 2 (Metriche, Semaforo, Grafico Equity multi-strategia e Confronto Diretto)
@@ -649,7 +668,13 @@ with tab_tracker:
 
 
         st.markdown("### 📋 Registro Completo Giocate")
-        st.dataframe(df_view.sort_values(by='ID', ascending=False), use_container_width=True)
+      
+        df_ord = df_view.sort_values(by='ID', ascending=False)
+        def _evidenzia_in_corso(row):
+            in_corso = str(row.get('Esito', '')).strip() == 'In Corso'
+            return ['background-color: #fff3cd; color: #856404' if in_corso else '' for _ in row]
+        st.dataframe(df_ord.style.apply(_evidenzia_in_corso, axis=1), use_container_width=True)
+
 
 
 # BLOCCO 5: Scheda 3 (Guida operativa completa integrata nell'applicazione)
