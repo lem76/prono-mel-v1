@@ -10,21 +10,25 @@ CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 GSHEET_ID = os.environ.get("GSHEET_ID", "")
 
 def carica_gia_gestite():
-    gia_gestite = set()
+    gia_gestite, rimandate = set(), set()
     if not GSHEET_ID:
-        return gia_gestite
+        return gia_gestite, rimandate
     for foglio in ["Tracker", "Scarti"]:
         try:
             url_csv = "https://docs." + "google.com" + f"/spreadsheets/d/{GSHEET_ID}/gviz/tq?tqx=out:csv&sheet={foglio}"
             df_f = pd.read_csv(url_csv)
             if not df_f.empty and 'Partita' in df_f.columns and 'Mercato' in df_f.columns:
                 for _, r_f in df_f.iterrows():
-                    dm_f = norm_data(r_f['Data_Match']) if 'Data_Match' in df_f.columns and pd.notna(r_f.get('Data_Match')) else ''
-
-                    gia_gestite.add((str(r_f['Partita']).strip(), str(r_f['Mercato']).strip(), dm_f))
+                    dm_f = norm_data(r_f['Data_Match']) if 'Data_Match' in df_f.columns and pd.notna(r_f.get('Data_Match')) else ""
+                    chiave = (str(r_f['Partita']).strip(), str(r_f['Mercato']).strip(), dm_f)
+                    if foglio == "Scarti" and str(r_f.get('Motivo', '')).strip() == 'RIMANDATA_T45':
+                        rimandate.add(chiave)
+                    else:
+                        gia_gestite.add(chiave)
         except Exception:
             pass
-    return gia_gestite
+    return gia_gestite, rimandate
+
 
 def invia_tg(testo):
     if not TOKEN or not CHAT_ID:
@@ -77,8 +81,10 @@ def esegui_controllo():
         modalita_motore="Entrambi (Logit + Poisson)"
     )
 
+    rimandate = set()
     if not df_seg.empty:
-        gia_gestite = carica_gia_gestite()
+        gia_gestite, rimandate = carica_gia_gestite()
+
         if gia_gestite:
             df_seg = df_seg[~df_seg.apply(lambda r: (
                 (str(r['Partita']).strip(), str(r['Mercato']).strip(), norm_data(r['Data'])) in gia_gestite or
@@ -102,8 +108,11 @@ def esegui_controllo():
         ko_ita = r['Kickoff_ITA']
         if pd.notna(ko_ita):
             minuti_mancanti = (ko_ita - oggi).total_seconds() / 60.0
-            if 20 <= minuti_mancanti <= 79:
-                imminenti.append(riga_msg)
+
+            chiave_r = (str(r['Partita']).strip(), str(r['Mercato']).strip(), norm_data(r['Data']))
+            if 20 <= minuti_mancanti <= 70 and chiave_r in rimandate:
+               imminenti.append(riga_msg)
+
 
     if giorno in (5, 6):
         if imminenti:
