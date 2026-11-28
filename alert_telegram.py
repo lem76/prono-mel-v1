@@ -76,7 +76,7 @@ def esegui_controllo():
         except Exception as e:
             print(f"Pre-check fixtures saltato: {e}")
 
-    db, elo_ratings, ultima_data, ultima_div, feat_cols, medie_feat, scaler, modelli = costruisci_motore(usa_cache=False)
+    db, elo_ratings, ultima_data, ultima_div, feat_cols, medie_feat, scaler, modelli = costruisci_motore(usa_cache=(giorno in (0, 5, 6))) 
     df_seg, msg = analizza_palinsesto_futuro(
         db, elo_ratings, ultima_data, ultima_div, feat_cols, medie_feat, scaler, modelli,
         soglia_ev=0.03, flat_stake=10.0, budget_tot=1000.0, solo_top5=True,
