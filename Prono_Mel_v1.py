@@ -690,12 +690,13 @@ with tab_guida:
 
     ### 2. Quando scommettere: Anticipo vs T-45 minuti & Consenso Live
     * **Giocata in Anticipo (Giovedì sera / Venerdì):** Se trovi una quota alta nel comparatore live senza dubbi di infortuni o coppe, **bloccare subito la quota** massimizza il **CLV Netto** prima che il mercato la faccia scendere.
-    * **Check Pre-Partita (Sabato e Domenica a T-45 min):** L'alert Telegram ti avvisa 45 minuti prima delle sole partite estratte (ordinate per Data e Ora ITA).
+    * **Check Pre-Partita (Sabato, Domenica e Lunedì, 20–79 min prima):** L'alert Telegram ti avvisa attorno a `:05–:35` dell'ora per **tutte le partite estratte non ancora giocate o scartate**, evidenziando con **`🟢 [SEMPREVERDE]`** quelle su cui hai premuto **`⏳ Rimanda a T-45`** (verdi in tabella).
+
     * **Consenso Live & Malus Assenze (%):** Lascia attiva la spunta **Usa Prior Consenso Live** (per il Motore A) e lascia il cursore **Malus Assenze** a **`0.00`** nella quasi totalità dei casi: il consenso live incorpora già i movimenti del grafico quote (es. Oddspedia), evitandoti "EV finti".
 
     ### 3. Gestione Lista, Google Sheets & Grafici
     * **Pulizia automatica tabella:** Ogni partita registrata o scartata sparisce subito dall'elenco delle partite da valutare.
-    * **Chiusura Automatica (Lunedì alle 10:45):** Premi **🔄 Chiudi Partite Concluse in Automatico** nella Scheda 2. Il software calcola il **CLV Netto tramite Power Devig reale** sulle quote di chiusura ufficiali e aggiorna automaticamente su Google Sheets sia **`Confronto_Strategie`** sia **`Curva_Equity`**.
+    * **Chiusura Automatica (Lunedì ~10:05–10:35):** Premi **🔄 Chiudi Partite Concluse in Automatico** nella Scheda 2. Il software calcola il **CLV Netto tramite Power Devig reale** sulle quote di chiusura ufficiali, aggiorna automaticamente su Google Sheets sia **`Confronto_Strategie`** sia **`Curva_Equity`**, e rimuove l'evidenziazione **gialla** dalle giocate **`In Corso`** appena chiuse.
     * **Semaforo Validazione:** 🟡 Giallo fino a **300 giocate con CLV valido** -> selezionando una singola strategia nel filtro (`Motore A` o `Motore B`), diventa 🟢 Verde se `CLV Netto Medio - 2·SE > 0%` (significatività al 95%) e `Max Drawdown < 15%`.
         ### 📊 Tabella Rapida Confronto Quote Live (quando il semaforo automatico è Giallo)
     * **Se la quota SCENDE (il mercato punta con te):** Sempre **valida** purché la tua quota ADM/Exchange dia **`EV Reale >= +3.0%`**.
