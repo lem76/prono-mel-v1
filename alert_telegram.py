@@ -110,8 +110,10 @@ def esegui_controllo():
             minuti_mancanti = (ko_ita - oggi).total_seconds() / 60.0
 
             chiave_r = (str(r['Partita']).strip(), str(r['Mercato']).strip(), norm_data(r['Data']))
-            if 20 <= minuti_mancanti <= 79 and chiave_r in rimandate:
-               imminenti.append(riga_msg)
+             if 20 <= minuti_mancanti <= 79:
+                pref = "🟢 [SEMPREVERDE] " if chiave_r in rimandate else ""
+                imminenti.append(f"{pref}{riga_msg}")
+
 
 
     if giorno in (0, 5, 6):
