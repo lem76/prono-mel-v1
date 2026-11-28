@@ -383,8 +383,8 @@ with tab_prono:
                             dm_sc = norm_data(r_sc['Data_Match']) if 'Data_Match' in df_sc_es.columns and pd.notna(r_sc.get('Data_Match')) else ''
                             if str(r_sc.get('Motivo', '')).strip() == 'RIMANDATA_T45':
                                 rimandate_sheet.add(f"{str(r_sc['Partita']).strip()}_{str(r_sc['Mercato']).strip()}")
-                             else:
-                                 gia_gestite.add((str(r_sc['Partita']).strip(), str(r_sc['Mercato']).strip(), dm_sc))
+                            else:
+                                gia_gestite.add((str(r_sc['Partita']).strip(), str(r_sc['Mercato']).strip(), dm_sc))
 
                 except Exception:
                     pass
