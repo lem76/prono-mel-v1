@@ -549,8 +549,8 @@ with tab_prono:
                                  'Quota_Rif': quota_reale, 'EV_Finale_Pct': round(ev_finale, 2),
                                  'Motivo': 'RIMANDATA_T45'
                              })
-                         st.session_state.setdefault("rimandate_t45", set()).add(f"{riga['Partita']}_{riga['Mercato']}")
-                         st.rerun()
+                        st.session_state.setdefault("rimandate_t45", set()).add(f"{riga['Partita']}_{riga['Mercato']}")
+                        st.rerun()
 
 
 
