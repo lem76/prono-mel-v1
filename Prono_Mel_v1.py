@@ -362,7 +362,7 @@ with tab_prono:
             soglia_ev=soglia_ev_pct / 100.0, flat_stake=flat_stake, budget_tot=budget_totale,
             solo_top5=solo_top5, modalita_motore=scelta_motori
         )
-            rimandate_sheet = set()
+        rimandate_sheet = set()
         if not df_seg.empty:
             gia_gestite = set()
             df_tr_es = carica_tracker()
