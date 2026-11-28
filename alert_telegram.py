@@ -47,16 +47,16 @@ def esegui_controllo():
     if giorno == 0:
         if ora_corr == 10:
             invia_tg("📅 LUNEDÌ — PRONO MEL v1\nRicordati di aprire l'app e premere 'Chiudi Partite Concluse in Automatico' nella Scheda 2 per aggiornare CLV, Confronto Strategie e Semaforo!")
-        return
+        
 
-    if giorno not in (3, 4, 5, 6):
+    if giorno not in (0, 3, 4, 5, 6):
         return
     if giorno == 3 and ora_corr != 18:
         return
     if giorno == 4 and ora_corr not in (11, 18):
         return
         
-    if giorno in (5, 6):
+    if giorno in (0, 5, 6):
         if not (10 <= ora_corr <= 21):
             return
         try:
@@ -110,11 +110,11 @@ def esegui_controllo():
             minuti_mancanti = (ko_ita - oggi).total_seconds() / 60.0
 
             chiave_r = (str(r['Partita']).strip(), str(r['Mercato']).strip(), norm_data(r['Data']))
-            if 20 <= minuti_mancanti <= 70 and chiave_r in rimandate:
+            if 20 <= minuti_mancanti <= 79 and chiave_r in rimandate:
                imminenti.append(riga_msg)
 
 
-    if giorno in (5, 6):
+    if giorno in (0, 5, 6):
         if imminenti:
             msg_pre = "\n\n".join(imminenti)
             invia_tg(f"⏱️ ALERT PRE-PARTITA (CHECK FORMAZIONI T-45 min)\n\n{msg_pre}\n\n👉 Controlla formazioni su Diretta.it e verifica in Prono Mel v1!")
