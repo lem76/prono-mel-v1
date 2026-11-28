@@ -25,8 +25,10 @@ def carica_gia_gestite():
                         rimandate.add(chiave)
                     else:
                         gia_gestite.add(chiave)
-        except Exception:
-            pass
+      
+        except Exception as e:
+         print(f"Lettura {foglio} fallita: {e}")
+
     return gia_gestite, rimandate
 
 
