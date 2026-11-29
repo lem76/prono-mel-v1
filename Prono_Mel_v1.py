@@ -414,8 +414,9 @@ with tab_prono:
                 return ['background-color: #d4edda; color: #155724' if k in rimandate else '' for _ in row]
           
             st.dataframe(
-                df_vis.style.hide(axis="index").apply(_evidenzia_t45, axis=1).format("{:.2f}", subset=df_vis.select_dtypes(include="number").columns),
+                df_vis.style.apply(_evidenzia_t45, axis=1).format("{:.2f}", subset=df_vis.select_dtypes(include="number").columns),
                 use_container_width=True
+                hide_index=True
             )
 
 
@@ -685,9 +686,10 @@ with tab_tracker:
    
         st.dataframe(
           
-            df_ord.style.hide(axis="index").apply(_evidenzia_in_corso, axis=1).format("{:.0f}", subset=["ID"], na_rep="-").format("{:.2f}", subset=[c for c in df_ord.select_dtypes(include="number").columns if str(c).strip() != "ID"], na_rep="-"),
+            df_ord.style.apply(_evidenzia_in_corso, axis=1).format("{:.0f}", subset=["ID"], na_rep="-").format("{:.2f}", subset=[c for c in df_ord.select_dtypes(include="number").columns if str(c).strip() != "ID"], na_rep="-"),
 
-            use_container_width=True
+            use_container_width=True,
+            hide_index=True
         )
 
 
