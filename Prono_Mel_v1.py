@@ -518,7 +518,7 @@ with tab_prono:
                         nuovo_id = int(pd.to_numeric(df_tr['ID'], errors='coerce').max() + 1) if not df_tr.empty else 1
                         ora_italia_log = pd.Timestamp.now(tz="Europe/Rome").strftime("%Y-%m-%d %H:%M")
                         nuova_riga = {
-                            'ID': nuovo_id, 'Data_Log': ora_italia_log, 'Data_Match': riga['Data'],
+                            'ID': nuovo_id, 'Data_Log': ora_italia_log, 'Data_Match': f"{riga['Data']} {riga['Ora_ITA']}".strip(),
                             'Campionato': riga['Campionato'], 'Tier': riga['Tier'], 'Partita': riga['Partita'],
                             'Mercato': riga['Mercato'], 'Variante_Modello': variante, 'Bookmaker': book_scelto,
                             'Quota_Presa': quota_reale, 'Quota_Chiusura': np.nan,
@@ -538,7 +538,7 @@ with tab_prono:
 
                         registra_scarto({
                             'Data_Log': pd.Timestamp.now(tz="Europe/Rome").strftime("%Y-%m-%d %H:%M"),
-                            'Data_Match': riga['Data'], 'Motore': riga['Motore'],
+                            'Data_Match': f"{riga['Data']} {riga['Ora_ITA']}".strip(), 'Motore': riga['Motore'],
                             'Partita': riga['Partita'], 'Mercato': riga['Mercato'],
                             'Quota_Rif': quota_reale, 'EV_Finale_Pct': round(ev_finale, 2),
                             'Motivo': motivo_scarto
@@ -550,7 +550,7 @@ with tab_prono:
                         if f"{riga['Partita']}_{riga['Mercato']}" not in rimandate:
                             registra_scarto({
                                 'Data_Log': pd.Timestamp.now(tz="Europe/Rome").strftime("%Y-%m-%d %H:%M"),
-                                'Data_Match': riga['Data'], 'Motore': riga['Motore'],
+                                'Data_Match': f"{riga['Data']} {riga['Ora_ITA']}".strip(), 'Motore': riga['Motore'],
                                 'Partita': riga['Partita'], 'Mercato': riga['Mercato'],
                                 'Quota_Rif': quota_reale, 'EV_Finale_Pct': round(ev_finale, 2),
                                 'Motivo': 'RIMANDATA_T45'
