@@ -412,7 +412,12 @@ with tab_prono:
             def _evidenzia_t45(row):
                 k = f"{row['Partita']}_{row['Mercato']}"
                 return ['background-color: #d4edda; color: #155724' if k in rimandate else '' for _ in row]
-            st.dataframe(df_vis.style.apply(_evidenzia_t45, axis=1), use_container_width=True)
+          
+            st.dataframe(
+                df_vis.style.apply(_evidenzia_t45, axis=1).format("{:.2f}", subset=df_vis.select_dtypes(include="number").columns),
+                use_container_width=True
+            )
+
 
             
 
@@ -677,7 +682,12 @@ with tab_tracker:
         def _evidenzia_in_corso(row):
             in_corso = str(row.get('Esito', '')).strip() == 'In Corso'
             return ['background-color: #fff3cd; color: #856404' if in_corso else '' for _ in row]
-        st.dataframe(df_ord.style.apply(_evidenzia_in_corso, axis=1), use_container_width=True)
+   
+        st.dataframe(
+            df_ord.style.apply(_evidenzia_in_corso, axis=1).format("{:.2f}", subset=[c for c in df_ord.select_dtypes(include="number").columns if c != "ID"], na_rep="-"),
+            use_container_width=True
+        )
+
 
 
 
