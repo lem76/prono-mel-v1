@@ -543,12 +543,12 @@ with tab_prono:
                     if st.button("⏳ Rimanda a T-45"):
                         if f"{riga['Partita']}_{riga['Mercato']}" not in rimandate:
                             registra_scarto({
-                                 'Data_Log': pd.Timestamp.now(tz="Europe/Rome").strftime("%Y-%m-%d %H:%M"),
-                                 'Data_Match': riga['Data'], 'Motore': riga['Motore'],
-                                 'Partita': riga['Partita'], 'Mercato': riga['Mercato'],
-                                 'Quota_Rif': quota_reale, 'EV_Finale_Pct': round(ev_finale, 2),
-                                 'Motivo': 'RIMANDATA_T45'
-                             })
+                                'Data_Log': pd.Timestamp.now(tz="Europe/Rome").strftime("%Y-%m-%d %H:%M"),
+                                'Data_Match': riga['Data'], 'Motore': riga['Motore'],
+                                'Partita': riga['Partita'], 'Mercato': riga['Mercato'],
+                                'Quota_Rif': quota_reale, 'EV_Finale_Pct': round(ev_finale, 2),
+                                'Motivo': 'RIMANDATA_T45'
+                            })
                         st.session_state.setdefault("rimandate_t45", set()).add(f"{riga['Partita']}_{riga['Mercato']}")
                         st.rerun()
 
