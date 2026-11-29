@@ -415,7 +415,7 @@ with tab_prono:
           
             st.dataframe(
                 df_vis.style.apply(_evidenzia_t45, axis=1).format("{:.2f}", subset=df_vis.select_dtypes(include="number").columns),
-                use_container_width=True
+                use_container_width=True,
                 hide_index=True
             )
 
