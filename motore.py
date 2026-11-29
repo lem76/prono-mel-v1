@@ -139,6 +139,7 @@ def calcola_poisson_dixon_coles(lam_h, lam_a, rho=-0.06):
     mat[1, 0] *= max(0.1, 1.0 + lam_h * rho)
     mat[0, 1] *= max(0.1, 1.0 + lam_a * rho)
     mat[1, 1] *= max(0.1, 1.0 - rho)
+
     mat = mat / np.sum(mat)
 
     p1 = float(np.sum(np.tril(mat, -1)))
