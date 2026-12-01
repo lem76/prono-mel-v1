@@ -47,7 +47,8 @@ def esegui_controllo():
     ora_corr = oggi.hour
 
     if giorno == 0:
-        if ora_corr == 10:
+        
+        if ora_corr in (10, 11):
             invia_tg("📅 LUNEDÌ — PRONO MEL v1\nRicordati di aprire l'app e premere 'Chiudi Partite Concluse in Automatico' nella Scheda 2 per aggiornare CLV, Confronto Strategie e Semaforo!")
         
 
