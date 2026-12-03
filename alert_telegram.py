@@ -1,5 +1,6 @@
 # BOT ALERT TELEGRAM: Motore condiviso + Esclusione automatica partite già giocate o scartate
 import os
+import time
 import io
 import requests
 import pandas as pd
@@ -31,15 +32,18 @@ def carica_gia_gestite():
 
     return gia_gestite, rimandate
 
-
 def invia_tg(testo):
     if not TOKEN or not CHAT_ID:
         return
     url_tg = "https://api." + "telegram.org" + f"/bot{TOKEN}/sendMessage"
-    for i in range(0, len(testo), 3800):
-        r = requests.post(url_tg, json={"chat_id": CHAT_ID, "text": testo[i:i+3800]}, timeout=15)
-        r.raise_for_status()
-
+    for tentativo in range(3):
+        try:
+            r = requests.post(url_tg, json={"chat_id": CHAT_ID, "text": testo[:3800]}, timeout=15)
+            r.raise_for_status()
+            return
+        except Exception as e:
+            print(f"Tentativo {tentativo + 1}/3 invio Telegram fallito: {e}")
+            time.sleep(2 * (tentativo + 1))
 
 def esegui_controllo():
     oggi = pd.Timestamp.now(tz="Europe/Rome")
