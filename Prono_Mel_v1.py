@@ -469,10 +469,23 @@ with tab_prono:
                 if chiave_match in st.session_state["cache_odds_live"]:
                     df_live_saved, p_live_saved, esito_saved = st.session_state["cache_odds_live"][chiave_match]
                     
+
                     if df_live_saved is not None:
                         st.dataframe(df_live_saved, use_container_width=True, hide_index=True)
+                        if riga['Motore'] == 'Poisson-xG':
+                            q_ap = float(riga['Quota_MAX'])
+                            q_med_live = float(df_live_saved['Quota Live'].median())
+                            diff_q = q_med_live - q_ap
+                            soglia_q = 0.07 if q_ap <= 1.85 else (0.12 if q_ap <= 2.50 else 0.25)
+                            if diff_q > soglia_q:
+                                st.error(f"🔴 Consenso Mercato contrario: quota mediana live **{q_med_live:.2f}** salita di **{diff_q:+.2f}** rispetto all'apertura **{q_ap:.2f}** (limite +{soglia_q:.2f}). Valuta scarto o rimanda a T-45.")
+                            elif diff_q > 0.02:
+                                st.warning(f"🟡 Consenso Mercato in leggera salita: quota mediana live **{q_med_live:.2f}** ({diff_q:+.2f} vs apertura **{q_ap:.2f}**, dentro limite +{soglia_q:.2f}). Conferma solo se EV Reale >= +9.0%.")
+                            else:
+                                st.success(f"🟢 Consenso Mercato favorevole: quota mediana live **{q_med_live:.2f}** ({diff_q:+.2f} vs apertura **{q_ap:.2f}**). Conferma giocata se EV Reale >= +9.0%.")
                     else:
                         st.warning(f"⚠️ {esito_saved}")
+
 
                         
 
