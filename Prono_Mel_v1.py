@@ -66,15 +66,19 @@ def cerca_migliore_quota_live(api_key, sport_key, casa, trasferta, riga_match):
             h_ev = evento.get('home_team', '').lower().strip()
             a_ev = evento.get('away_team', '').lower().strip()
             ev_str = f"{h_ev} vs {a_ev}"
+
+            c_low = casa.lower().strip()
+            t_low = trasferta.lower().strip()
             sim_tot = SequenceMatcher(None, target_str, ev_str).ratio()
-            sim_h = SequenceMatcher(None, casa.lower().strip(), h_ev).ratio()
-            sim_a = SequenceMatcher(None, trasferta.lower().strip(), a_ev).ratio()
-            score = 0.5 * sim_tot + 0.25 * sim_h + 0.25 * sim_a
-            if score > miglior_score and sim_h >= 0.45 and sim_a >= 0.45:
+            sim_h = 0.88 if (c_low in h_ev or h_ev in c_low) else SequenceMatcher(None, c_low, h_ev).ratio()
+            sim_a = 0.88 if (t_low in a_ev or a_ev in t_low) else SequenceMatcher(None, t_low, a_ev).ratio()
+            score = 0.4 * sim_tot + 0.3 * sim_h + 0.3 * sim_a
+            if score > miglior_score and sim_h >= 0.40 and sim_a >= 0.40:
                 miglior_score = score
                 miglior_evento = evento
 
-        if miglior_evento is None or miglior_score < 0.55:
+        if miglior_evento is None or miglior_score < 0.45:
+
             return None, None, "Partita non ancora quotata o non abbinata con certezza su The Odds API."
 
         eps = 1e-5
@@ -451,8 +455,12 @@ with tab_prono:
                                         
                 if chiave_match in st.session_state["cache_odds_live"]:
                     df_live_saved, p_live_saved, esito_saved = st.session_state["cache_odds_live"][chiave_match]
+                    
                     if df_live_saved is not None:
-                        st.dataframe(df_live_saved, use_container_width=True)
+                        st.dataframe(df_live_saved, use_container_width=True, hide_index=True)
+                    else:
+                        st.warning(f"⚠️ {esito_saved}")
+
                         
 
                         if p_live_saved is not None:
