@@ -110,6 +110,7 @@ def cerca_migliore_quota_live(api_key, sport_key, casa, trasferta, riga_match):
                             offerte.append({'Bookmaker': nome_bk, 'Quota Live': prezzo})
 
         prob_live_ai = None
+
         if motore_nome == 'Logit-Offset':
             if mercato in ('1', 'X', '2') and tutti_esiti['1'] and tutti_esiti['X'] and tutti_esiti['2']:
                 med_q = [float(np.median(tutti_esiti['1'])), float(np.median(tutti_esiti['X'])), float(np.median(tutti_esiti['2']))]
@@ -127,6 +128,18 @@ def cerca_migliore_quota_live(api_key, sport_key, casa, trasferta, riga_match):
                 s_l = sum(p_raw_l)
                 idx_o = {'OVER 2.5': 0, 'UNDER 2.5': 1}[mercato]
                 prob_live_ai = round((p_raw_l[idx_o] / s_l) * 100.0, 2)
+        else:
+            if mercato in ('1', 'X', '2') and tutti_esiti['1'] and tutti_esiti['X'] and tutti_esiti['2']:
+                med_q = [float(np.median(tutti_esiti['1'])), float(np.median(tutti_esiti['X'])), float(np.median(tutti_esiti['2']))]
+                p_mkt_live = devig_power_singolo(med_q)
+                idx_m = {'1': 0, 'X': 1, '2': 2}[mercato]
+                prob_live_ai = round(float(p_mkt_live.item(idx_m)) * 100.0, 2)
+            elif mercato in ('OVER 2.5', 'UNDER 2.5') and tutti_esiti['OVER 2.5'] and tutti_esiti['UNDER 2.5']:
+                med_q = [float(np.median(tutti_esiti['OVER 2.5'])), float(np.median(tutti_esiti['UNDER 2.5']))]
+                p_mkt_live = devig_power_singolo(med_q)
+                idx_o = {'OVER 2.5': 0, 'UNDER 2.5': 1}[mercato]
+                prob_live_ai = round(float(p_mkt_live.item(idx_o)) * 100.0, 2)
+
 
         if offerte:
             df_off = pd.DataFrame(offerte).sort_values(by='Quota Live', ascending=False).reset_index(drop=True)
