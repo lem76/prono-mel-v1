@@ -55,17 +55,15 @@ def esegui_controllo():
         if ora_corr in (10, 11):
             invia_tg("📅 LUNEDÌ — PRONO MEL v1\nRicordati di aprire l'app e premere 'Chiudi Partite Concluse in Automatico' nella Scheda 2 per aggiornare CLV, Confronto Strategie e Semaforo!")
         
-
-    if giorno not in (0, 3, 4, 5, 6):
-        return
-    if giorno == 3 and ora_corr != 18:
-        return
-    if giorno == 4 and ora_corr not in (11, 18):
-        return
-        
-    if giorno in (0, 5, 6):
-        if not (10 <= ora_corr <= 21):
+    is_manual = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
+    if not is_manual:
+        if giorno not in (0, 3, 4, 5, 6):
             return
+        if giorno == 3 and ora_corr < 16:
+            return
+        if giorno == 4 and ora_corr not in (10, 11, 12, 16, 17, 18, 19):
+            return
+
         try:
             url_fix = "https://www." + "football-data.co.uk" + "/fixtures.csv"
             r_fix = requests.get(url_fix, headers={"User-Agent": "Mozilla/5.0"}, timeout=12)
