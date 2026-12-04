@@ -488,7 +488,9 @@ with tab_prono:
                                 st.success(f"🟢 Consenso Live stabile/in aumento ({delta_p:+.2f}% rispetto all'apertura): indicativo, conferma giocata solo se EV Reale >= +3.0%")
 
 
-                            usa_consenso_live = st.checkbox("Usa Prior Consenso Live (consigliato se le quote si sono mosse)", value=True)
+                          
+                            usa_consenso_live = st.checkbox("Usa Prior Consenso Live (consigliato se le quote si sono mosse)", value=(riga['Motore'] == 'Logit-Offset'))
+
                             if usa_consenso_live:
                                 prob_base_usata = float(p_live_saved)
                         else:
